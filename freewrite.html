@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Write</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&family=Source+Serif+4:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1814;
+    --ink-light: #6b6560;
+    --ink-faint: #b8b2ab;
+    --paper: #faf8f4;
+    --paper-warm: #f2ede4;
+    --rule: #e8e2d9;
+    --accent: #3d5a80;
+    --accent-soft: #e8eef5;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+  }
+
+  .shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 28px 32px 20px;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--rule);
+    margin-bottom: 0;
+  }
+
+  .brand {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 13px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+  }
+
+  .brand em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .meta {
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    letter-spacing: .04em;
+  }
+
+  /* ── Prompt strip (optional, shown by default) ── */
+  .prompt-bar {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 10px 16px;
+    font-size: 13px;
+    font-style: italic;
+    color: #2c4460;
+    line-height: 1.6;
+    margin: 0 0 0;
+  }
+
+  /* ── Writing area ── */
+  .page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-top: none;
+    box-shadow: 0 2px 18px rgba(0,0,0,.05);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Ruled lines via repeating gradient */
+  textarea {
+    flex: 1;
+    width: 100%;
+    resize: none;
+    border: none;
+    outline: none;
+    padding: 26px 44px 26px 56px;
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 34px;
+    color: var(--ink);
+    background:
+      repeating-linear-gradient(
+        transparent,
+        transparent 33px,
+        var(--rule) 33px,
+        var(--rule) 34px
+      );
+    background-attachment: local;
+    background-size: 100% 34px;
+    background-position: 0 25px;
+    caret-color: var(--accent);
+    letter-spacing: .01em;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  textarea::placeholder {
+    color: var(--ink-faint);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  /* Left margin line */
+  .page::before {
+    content: '';
+    position: absolute;
+    left: 40px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #f0d5d5;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── Footer toolbar ── */
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0 0;
+    gap: 12px;
+  }
+
+  .counter {
+    font-size: 12px;
+    color: var(--ink-faint);
+    letter-spacing: .05em;
+    min-width: 140px;
+  }
+
+  .counter span {
+    color: var(--ink-light);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--rule);
+    background: #fff;
+    color: var(--ink-light);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 12.5px;
+    letter-spacing: .04em;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: all .15s ease;
+    border-radius: 2px;
+  }
+
+  button:hover {
+    background: var(--paper-warm);
+    color: var(--ink);
+    border-color: #ccc5bb;
+  }
+
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 400;
+  }
+
+  button.primary:hover {
+    background: #2e4666;
+    border-color: #2e4666;
+  }
+
+  button svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--ink);
+    color: #fff;
+    font-size: 12.5px;
+    letter-spacing: .04em;
+    padding: 9px 20px;
+    border-radius: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Clear confirm */
+  .confirm-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(250,248,244,.92);
+    z-index: 10;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .confirm-overlay.show { display: flex; }
+
+  .confirm-overlay p {
+    font-size: 15px;
+    color: var(--ink-light);
+    font-style: italic;
+  }
+
+  .confirm-overlay .cfm-btns {
+    display: flex;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header>
+    <div class="brand">Free<em>Write</em></div>
+    <div class="meta" id="datestamp"></div>
+  </header>
+
+  <div class="prompt-bar" id="promptBar">
+    Write freely — there are no wrong answers here. Let your thoughts flow without stopping to edit.
+  </div>
+
+  <div class="page">
+    <textarea id="editor" placeholder="Begin writing here…" spellcheck="true" aria-label="Free writing area"></textarea>
+
+    <div class="confirm-overlay" id="confirmOverlay">
+      <p>Clear all your writing?</p>
+      <div class="cfm-btns">
+        <button id="confirmYes" class="primary">Yes, clear it</button>
+        <button id="confirmNo">Keep writing</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="counter">
+      <span id="wordCount">0</span> words &nbsp;·&nbsp; <span id="charCount">0</span> chars
+    </div>
+    <div class="actions">
+      <button id="clearBtn" title="Clear text">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        Clear
+      </button>
+      <button id="copyBtn" title="Copy to clipboard">
+        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy
+      </button>
+      <button id="exportBtn" class="primary" title="Download as .txt">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const editor = document.getElementById('editor');
+  const wordCount = document.getElementById('wordCount');
+  const charCount = document.getElementById('charCount');
+  const toast = document.getElementById('toast');
+  const confirmOverlay = document.getElementById('confirmOverlay');
+
+  // Date
+  document.getElementById('datestamp').textContent =
+    new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+
+  // Restore draft
+  const DRAFT_KEY = 'freewrite_draft';
+  editor.value = localStorage.getItem(DRAFT_KEY) || '';
+  updateCounts();
+
+  // Live updates
+  editor.addEventListener('input', () => {
+    updateCounts();
+    localStorage.setItem(DRAFT_KEY, editor.value);
+  });
+
+  function updateCounts() {
+    const text = editor.value;
+    charCount.textContent = text.length;
+    wordCount.textContent = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  // Copy
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    if (!editor.value.trim()) { showToast('Nothing to copy yet.'); return; }
+    navigator.clipboard.writeText(editor.value).then(() => showToast('Copied to clipboard!'));
+  });
+
+  // Export
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    if (!editor.value.trim()) { showToast('Nothing to export yet.'); return; }
+    const blob = new Blob([editor.value], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const date = new Date().toISOString().slice(0,10);
+    a.download = `freewrite-${date}.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast('Downloaded!');
+  });
+
+  // Clear (with confirm)
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    if (!editor.value.trim()) return;
+    confirmOverlay.classList.add('show');
+  });
+
+  document.getElementById('confirmYes').addEventListener('click', () => {
+    editor.value = '';
+    localStorage.removeItem(DRAFT_KEY);
+    updateCounts();
+    confirmOverlay.classList.remove('show');
+    editor.focus();
+    showToast('Cleared.');
+  });
+
+  document.getElementById('confirmNo').addEventListener('click', () => {
+    confirmOverlay.classList.remove('show');
+    editor.focus();
+  });
+</script>
+</body>
+</html>
